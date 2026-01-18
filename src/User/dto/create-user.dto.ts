@@ -1,0 +1,27 @@
+import {
+  IsEmail, IsEnum,
+  IsString,
+  IsStrongPassword,
+  MaxLength,
+} from 'class-validator';
+import { UserRoles } from '../../common/enums/users.enum';
+
+export class CreateUserDto {
+  @IsString()
+  @MaxLength(20)
+  name: string;
+
+  @IsEmail()
+  email: string;
+
+  @IsStrongPassword({
+    minLength: 8,
+    minLowercase: 0,
+    minUppercase: 1,
+    minSymbols: 1,
+  })
+  password: string;
+
+  @IsEnum(UserRoles)
+  role: UserRoles;
+}
