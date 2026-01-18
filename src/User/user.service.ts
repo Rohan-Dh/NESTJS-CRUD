@@ -1,18 +1,21 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../database/entities/user.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UserServiceContract } from './contracts/user.service.contract';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { Role } from '../database/entities/role.entity';
 
 @Injectable()
 export class UserService extends UserServiceContract {
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
+    @InjectRepository(Role) private readonly roleRepo: Repository<Role>,
   ) {
     super();
   }
@@ -26,7 +29,17 @@ export class UserService extends UserServiceContract {
   }
 
   async create(body: CreateUserDto): Promise<User> {
-    const user = this.userRepo.create(body);
+    const { roles, ...rest } = body;
+    const user = this.userRepo.create(rest);
+
+    const roleEntities = await this.roleRepo.find({
+      where: { name: In(roles) },
+    })
+
+    if (roleEntities.length !== roles.length) {
+      throw new BadRequestException(`Roles with id ${roleEntities.length} not found`);
+    }
+    user.roles = roleEntities;
     return this.userRepo.save(user);
   }
 

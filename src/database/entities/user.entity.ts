@@ -1,5 +1,14 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinTable,
+  ManyToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { UserRoles } from '../../common/enums/users.enum';
+import { Role } from './role.entity';
 
 @Entity()
 export class User {
@@ -14,14 +23,17 @@ export class User {
 
   @Column()
   password: string;
-
-  @Column({
-    type: 'enum',
-    enum: UserRoles,
-    default: UserRoles.USER,
-  })
-  role: UserRoles;
+  
+  @ManyToMany(() => Role, {eager: true})
+  @JoinTable({name: "user_roles"})
+  roles: Role[];
 
   @Column({default: true})
   isActive: boolean;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

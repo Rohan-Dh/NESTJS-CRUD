@@ -1,5 +1,8 @@
 import {
-  IsEmail, IsEnum,
+  ArrayNotEmpty,
+  IsArray,
+  IsEmail,
+  IsEnum,
   IsString,
   IsStrongPassword,
   MaxLength,
@@ -22,6 +25,8 @@ export class CreateUserDto {
   })
   password: string;
 
-  @IsEnum(UserRoles)
-  role: UserRoles;
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsEnum(UserRoles, { each: true })
+  roles: UserRoles[];
 }
