@@ -1,14 +1,15 @@
 import {
+  BeforeInsert, BeforeUpdate,
   Column,
   CreateDateColumn,
   Entity,
   JoinTable,
-  ManyToMany,
+  ManyToMany, OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { UserRoles } from '../../common/enums/users.enum';
 import { Role } from './role.entity';
+import { AuthProvider } from './auth.providers.entity';
 
 @Entity()
 export class User {
@@ -18,15 +19,24 @@ export class User {
   @Column({length: 20})
   name: string;
 
-  @Column({unique: true})
+  @Column({unique: true, nullable: true})
   email: string;
 
-  @Column()
+  @Column({nullable: true})
   password: string;
-  
+
+  @Column({type: Boolean, default: false})
+  emailVerified: boolean;
+
   @ManyToMany(() => Role, {eager: true})
   @JoinTable({name: "user_roles"})
   roles: Role[];
+
+  @OneToMany(() => AuthProvider,(authProvider) => authProvider.user, { cascade: true })
+  authProvider: AuthProvider;
+
+  @Column({nullable: true})
+  refreshToken: string;
 
   @Column({default: true})
   isActive: boolean;

@@ -1,8 +1,17 @@
 import { Module } from '@nestjs/common';
 import { UserModule } from './user/user.module';
-import { databaseConfig } from './database/database.config';
+import { AuthModule } from './auth/auth.module';
+import { ConfigModule } from '@nestjs/config';
+import IndexConfig from './config/index.config';
 
 @Module({
-  imports: [databaseConfig, UserModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: IndexConfig,
+    }),
+    UserModule,
+    AuthModule,
+  ],
 })
 export class AppModule {}

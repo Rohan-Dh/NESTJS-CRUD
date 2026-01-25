@@ -13,6 +13,7 @@ async function bootstrap() {
       transformOptions: { enableImplicitConversion: true },
     }),
   );
+  app.useLogger(['log', 'error', 'warn', 'debug', 'verbose']);
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

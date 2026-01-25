@@ -3,6 +3,7 @@ import { AppDataSource } from './data-source';
 import { Permission } from './entities/permission.entity';
 import { Role } from './entities/role.entity';
 import { User } from './entities/user.entity';
+import * as argon2 from 'argon2';
 
 // If you want password hashing, install argon2 and hash here.
 // For now: plain text (NOT for production).
@@ -97,7 +98,7 @@ async function seed() {
 
   // 3) Seed users (example)
   // NOTE: In production, hash passwords.
-  const usersToSeed = [
+  const rawUsers = [
     {
       name: 'Super Admin',
       email: 'superadmin@test.com',
@@ -120,21 +121,28 @@ async function seed() {
       isActive: true,
     },
   ];
+  const usersToSeed = await Promise.all(
+    rawUsers.map(async (user) => ({
+      ...user,
+      password: await argon2.hash(user.password),
+    })),
+  );
 
   for (const u of usersToSeed) {
-    const existing = await userRepo.findOne({ where: { email: u.email } });
+    const existing = await userRepo.findOne({
+      where: { email: u.email },
+    });
     if (existing) continue;
 
     const user = userRepo.create(u);
     await userRepo.save(user);
   }
-
-  console.log('✅ Seeding complete.');
+  console.log('Seeding complete.');
   await AppDataSource.destroy();
 }
 
 seed().catch(async (err) => {
-  console.error('❌ Seeding failed:', err);
+  console.error('Seeding failed:', err);
   try {
     await AppDataSource.destroy();
   } catch {}

@@ -15,6 +15,7 @@ import { Permission } from '../database/entities/permission.entity';
       useClass: UserService,
     }
   ],
-  controllers: [UserController]
+  controllers: [UserController],
+  exports: [UserServiceContract]
 })
 export class UserModule {}

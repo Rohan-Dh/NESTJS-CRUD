@@ -12,7 +12,7 @@ import { UserRoles } from '../../common/enums/users.enum';
 export class CreateUserDto {
   @IsString()
   @MaxLength(20)
-  name: string;
+  username: string;
 
   @IsEmail()
   email: string;
